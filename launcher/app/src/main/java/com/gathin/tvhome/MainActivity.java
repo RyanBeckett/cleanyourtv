@@ -189,6 +189,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     private TextView btnWifi;
     /** The network pill's icon as last set, so a refresh that changes nothing does not lay the top bar out again. */
     private int wifiIcon;
+    /** The VPN lock on the icon-only network button: 0 none, 1 VPN up, 2 the configured VPN is down. */
+    private int wifiDot;
     /** The pills have been filled in once; later resumes refresh them after the first frame. */
     private boolean pillsShown;
     private TextView shamsiDate;
@@ -3072,9 +3074,16 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             lamp.setSteady(steady);
             lamp.setFlame(flame);
         } else {
-            if (icon != wifiIcon) {
+            // Icon only, the VPN capsule has no text to sit in: a quiet closed lock replaces the network icon while
+            // a VPN is up, and a red open lock while the configured VPN app's VPN is down.
+            int dot = !wifiIconOnly ? 0 : vpn ? 1 : vpnDown ? 2 : 0;
+            if (icon != wifiIcon || dot != wifiDot) {
                 wifiIcon = icon;
-                btnWifi.setCompoundDrawablesRelativeWithIntrinsicBounds(icon, 0, 0, 0);
+                wifiDot = dot;
+                if (dot == 0) btnWifi.setCompoundDrawablesRelativeWithIntrinsicBounds(icon, 0, 0, 0);
+                else if (dot == 1) btnWifi.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_vpn_on, 0, 0, 0);
+                else btnWifi.setCompoundDrawablesRelativeWithIntrinsicBounds(
+                        new VpnOffIcon(getDrawable(R.drawable.ic_vpn_off)), null, null, null);
             }
             ColorStateList tint = online ? wifiOnlineTint : wifiPlainTint;
             // wifi_status_warnings: orange while connected but not validated (a captive portal), red while offline.
